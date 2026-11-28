@@ -29,6 +29,7 @@ import net.rtxyd.fallen.lib.runtime.forgemod.util.ICodecProvider;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.IHolderOwner;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.Serialization;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.MustBeInvokedByOverriders;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -141,6 +142,7 @@ public abstract class AbstractPacketBoundRegistry<E extends ICodecProvider<? sup
         this.holders.computeIfAbsent(loc, a -> new BoundHolder<>(loc, this));
     }
 
+    @MustBeInvokedByOverriders
     public boolean validate() {
         if (this.packetHandler == null && this.doSync) {
             throw new UnsupportedOperationException("Registry [" + this.getClass() +  "] is intended to do sync, but bound constructors are not initialized!");
@@ -270,12 +272,14 @@ public abstract class AbstractPacketBoundRegistry<E extends ICodecProvider<? sup
         }
     }
 
+    @MustBeInvokedByOverriders
     @Override
     public void beginReload(ReloadType type) {
         this.registry = HashBiMap.create();
         this.holders.values().forEach(BoundHolder::reset);
     }
 
+    @MustBeInvokedByOverriders
     @Override
     public void onReload(ReloadType type) {
         this.registry = ImmutableBiMap.copyOf(this.registry);
