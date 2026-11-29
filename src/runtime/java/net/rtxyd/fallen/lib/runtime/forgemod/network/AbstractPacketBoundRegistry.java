@@ -210,6 +210,10 @@ public abstract class AbstractPacketBoundRegistry<E extends ICodecProvider<? sup
         this.fallbackCodec = fallback;
     }
 
+    public ResourceLocation getTypeKey(Codec<? extends E> codec) {
+        return CODEC_MAP.inverse().get(codec);
+    }
+
     public Set<ResourceLocation> getKeys() {
         return this.registry.keySet();
     }
