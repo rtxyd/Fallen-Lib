@@ -1,5 +1,6 @@
 package net.rtxyd.fallen.lib.runtime.forgemod.addon.minecraft.cooldown;
 
+import net.minecraft.resources.ResourceLocation;
 import net.rtxyd.fallen.lib.util.ins_attr.AInsAttribute;
 import net.rtxyd.fallen.lib.util.ins_attr.InsAttributeModifier;
 import org.jetbrains.annotations.NotNull;
@@ -10,28 +11,28 @@ import java.util.function.BiFunction;
 
 public abstract class CooldownAttribute extends AInsAttribute<Long> {
 
-    private final String id;
+    private final ResourceLocation id;
     protected final int cooldown;
 
-    private CooldownAttribute(@NotNull String id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, float initFinal) {
+    private CooldownAttribute(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, float initFinal) {
         super(startTime, modifiers, initBase, initFinal);
         this.id = id;
         this.cooldown = cooldown;
     }
 
-    public boolean is(String id) {
-        return this.id.endsWith(id);
+    public boolean is(ResourceLocation id) {
+        return this.id.equals(id);
     }
 
-    public String getId() {
-        return id;
+    public ResourceLocation getId() {
+        return this.id;
     }
 
-    public static CooldownAttribute of(String id, long startTime, int cooldown) {
+    public static CooldownAttribute of(ResourceLocation id, long startTime, int cooldown) {
         return new Modifiable(id, startTime, cooldown, new HashMap<>(), cooldown, cooldown);
     }
 
-    public static CooldownAttribute ofUnmodifiable(String id, long startTime, int cooldown) {
+    public static CooldownAttribute ofUnmodifiable(ResourceLocation id, long startTime, int cooldown) {
         return new Unmodifiable(id, startTime, cooldown, Map.of(), -1, -1);
     }
 
@@ -52,7 +53,7 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
 
     public static class Unmodifiable extends CooldownAttribute {
 
-        private Unmodifiable(@NotNull String id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, float initFinal) {
+        private Unmodifiable(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, float initFinal) {
             super(id, startTime, cooldown, modifiers, initBase, initFinal);
         }
 
@@ -69,7 +70,7 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
 
     public static class Modifiable extends CooldownAttribute {
 
-        private Modifiable(@NotNull String id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, float initFinal) {
+        private Modifiable(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, float initFinal) {
             super(id, startTime, cooldown, modifiers, initBase, initFinal);
         }
 

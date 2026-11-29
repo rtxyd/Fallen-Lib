@@ -45,18 +45,16 @@ public abstract class AInsAttribute<I> {
         this.hasSetFinal = false;
     }
 
-    public final void addModifier(String name, InsAttributeModifier modifier) {
-        modifiers.put(name, modifier);
+    public final void addModifier(InsAttributeModifier modifier) {
+        modifiers.put(modifier.getName(), modifier);
     }
 
-    public final InsAttributeModifier removeModifier(String name) {return modifiers.remove(name);}
+    public final InsAttributeModifier removeModifier(String name) {
+        return modifiers.remove(name);
+    }
 
     public final Map<String, InsAttributeModifier> getModifiers() {
         return Collections.unmodifiableMap(modifiers);
-    }
-
-    protected final Map<String, InsAttributeModifier> getModifiersInternal() {
-        return modifiers;
     }
 
     protected final void clearModifier() {

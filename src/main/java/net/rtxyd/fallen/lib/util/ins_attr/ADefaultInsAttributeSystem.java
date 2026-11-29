@@ -32,7 +32,7 @@ public abstract class ADefaultInsAttributeSystem<K, I, A extends AInsAttribute<I
         if (modifier.getType() == InsAttributeModifier.Type.NONE) return;
         AInsAttribute<I> attribute = attributes.get(key);
         if (attribute != null) {
-            attribute.addModifier(modifier.getName(), modifier);
+            attribute.addModifier(modifier);
         }
     }
 
