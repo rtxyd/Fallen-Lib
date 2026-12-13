@@ -3,6 +3,7 @@ package net.rtxyd.fallen.lib.runtime.forgemod.util;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.rtxyd.fallen.lib.util.IObjectCaky;
 
 import java.util.Arrays;
@@ -19,6 +20,10 @@ public final class Fingerprints {
 
     public static IObjectCaky.CakyReviewer<ItemStack> components(DataComponentType<?>... keys) {
         return stack -> Arrays.hashCode(Arrays.stream(keys).map(stack::get).filter(Objects::nonNull).toArray());
+    }
+
+    public static IObjectCaky.CakyReviewer<Entity> attachments(AttachmentType<?>... keys) {
+        return entity -> Arrays.hashCode(Arrays.stream(keys).map(entity::getData).toArray());
     }
 
     public static IObjectCaky.CakyReviewer<Entity> entityFullNBT() {

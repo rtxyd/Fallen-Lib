@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityMixin implements LivingEntityAccessor {
 
     @Inject(method = "tickEffects", at = @At("HEAD"))
-    private void onTickEffects(CallbackInfo ci) {
+    private void fallenl_onTickEffects(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (!entity.level().isClientSide) {
             NeoForge.EVENT_BUS.post(new EffectsTickEvent.Pre(entity));
