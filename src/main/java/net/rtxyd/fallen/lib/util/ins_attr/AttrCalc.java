@@ -1,7 +1,12 @@
 package net.rtxyd.fallen.lib.util.ins_attr;  
-  
-import java.util.function.BiFunction;  
-  
+
+import net.rtxyd.fallen.lib.util.data.IDataConverter;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
 public final class AttrCalc<I> {  
     private final I instance;  
     private final float initBase;  
@@ -16,7 +21,7 @@ public final class AttrCalc<I> {
     private float setFinalCalc;  
     private long setInitialPriority = Long.MIN_VALUE;  
     private long setBasePriority = Long.MIN_VALUE;  
-    private long setFinalPriority = Long.MIN_VALUE;  
+    private long setFinalPriority = Long.MIN_VALUE;
   
     public AttrCalc(I instance, float initBase) {  
         this.instance = instance;  
@@ -28,7 +33,21 @@ public final class AttrCalc<I> {
         this.multiplyFinal = 1.0f;  
         this.addFinal = 0;  
         this.setFinal = initBase;  
-    }  
+    }
+
+    private AttrCalc(I instance, float initBase, float setInitial, float multiplyBase, float addBase, float setBase, float multiplyFinal, float addFinal, float setFinal, long setInitialPriority, long setBasePriority, long setFinalPriority) {
+        this.instance = instance;
+        this.initBase = initBase;
+        this.setInitial = setInitial;
+        this.multiplyBase = multiplyBase;
+        this.addBase = addBase;
+        this.multiplyFinal = multiplyFinal;
+        this.addFinal = addFinal;
+        this.setFinal = setFinal;
+        this.setInitialPriority = setInitialPriority;
+        this.setBasePriority = setBasePriority;
+        this.setFinalPriority = setFinalPriority;
+    }
   
     public void reset() {  
         this.setFinal = initBase;  
@@ -45,14 +64,17 @@ public final class AttrCalc<I> {
   
     public final I getInstance() {  
         return instance;  
-    }  
+    }
+    public final float getInitBase() {
+        return initBase;
+    }
   
     public I output(BiFunction<I, Float, I> function) {  
         if (setFinalPriority != Long.MAX_VALUE) {  
             throw new IllegalStateException("Must compute final before output!");  
         }  
         return function.apply(instance, setFinal);  
-    }  
+    }
   
     public final AttrCalc<I> computeFinal() {  
         calcSetBaseCalc();  
@@ -159,5 +181,39 @@ public final class AttrCalc<I> {
   
     public final boolean hasSetInitial() {  
         return this.setInitialPriority != Long.MIN_VALUE;  
-    }  
+    }
+
+    public <T> Map<String, T> serialize(IDataConverter<T> converter, Function<I, T> serializer) {
+        Map<String, T> result = new HashMap<>();
+        result.put("instance", serializer.apply(instance));
+        result.put("init_base", converter.createFloat(initBase));
+        result.put("multiply_base", converter.createFloat(multiplyBase));
+        result.put("multiply_final", converter.createFloat(multiplyFinal));
+        result.put("add_base", converter.createFloat(addBase));
+        result.put("add_final", converter.createFloat(addFinal));
+        result.put("set_initial", converter.createFloat(setInitial));
+        result.put("set_base", converter.createFloat(setBase));
+        result.put("set_final", converter.createFloat(setFinal));
+        result.put("set_initial_priority", converter.createLong(setInitialPriority));
+        result.put("set_base_priority", converter.createLong(setBasePriority));
+        result.put("set_final_priority", converter.createLong(setFinalPriority));
+        return result;
+    }
+
+    public static <I, T> AttrCalc<I> deserialize(Map<String, T> map, IDataConverter<T> converter, Function<T, I> deserializer) {
+        return new AttrCalc<>(
+                deserializer.apply(map.get("instance")),
+                converter.getFloat(map.get("init_base")),
+                converter.getFloat(map.get("set_initial")),
+                converter.getFloat(map.get("multiply_base")),
+                converter.getFloat(map.get("add_base")),
+                converter.getFloat(map.get("set_base")),
+                converter.getFloat(map.get("multiply_final")),
+                converter.getFloat(map.get("add_final")),
+                converter.getFloat(map.get("set_final")),
+                converter.getLong(map.get("set_initial_priority")),
+                converter.getLong(map.get("set_base_priority")),
+                converter.getLong(map.get("set_final_priority"))
+        );
+    }
 }

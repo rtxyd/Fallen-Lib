@@ -37,6 +37,9 @@ public abstract class AInsAttribute<I> {
     protected final I getInstance() {
         return attrCalc.getInstance();
     }
+    public final float getInitBase() {
+        return attrCalc.getInitBase();
+    }
 
     protected final void calc(InsAttributeModifier modifier) {
         attrCalc.calc(modifier);
