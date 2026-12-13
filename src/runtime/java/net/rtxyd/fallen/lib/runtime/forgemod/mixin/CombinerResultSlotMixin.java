@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = {"net.minecraft.world.inventory.ItemCombinerMenu$2"})
 public class CombinerResultSlotMixin {
     @Inject(method = "onTake", at = @At(value = "HEAD"))
-    public void hookOnTake(Player player, ItemStack stack, CallbackInfo ci) {
+    public void fallenl_hookOnTake(Player player, ItemStack stack, CallbackInfo ci) {
         if (player.level().isClientSide()) return;
         NeoForge.EVENT_BUS.post(new CombinerResultOnTakeEvent((Slot)(Object)this, player, stack));
     }

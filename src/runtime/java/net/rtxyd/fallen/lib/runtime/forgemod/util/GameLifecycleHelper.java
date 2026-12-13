@@ -6,10 +6,12 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -38,7 +40,7 @@ public class GameLifecycleHelper {
     private static final Map<Player, AbstractContainerMenu> PLAYER_MENU_SNAPSHOT = new HashMap<>();
 
     public static final CallKey<AbstractContainerMenu> LAST_MENU = CTX_KEY_REG.register("fallen_lib.player.menu", CallKey::new);
-    public static final Consumer<Exception> EMPTY_EX_CONSUMER = o -> {};
+    public static final Consumer<Exception> EMPTY_EX = o -> {};
 
     public static <T> CallKey<T> registerCallKey(String id) {
         if (FallenLib.getStage() == FallenLib.Stage.COMPLETE) {
@@ -196,7 +198,7 @@ public class GameLifecycleHelper {
         }
         CONTAINER_PLAYER_MAP.entrySet().removeIf(e -> e.getValue().isEmpty());
     }
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onPlayerTick(PlayerTickEvent.Post e) {
         Player p = e.getEntity();
         if (p.level().isClientSide) return;
