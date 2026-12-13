@@ -1,10 +1,6 @@
 package net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis;
 
-import dev.shadowsoffire.apothic_attributes.api.ALObjects;
 import net.minecraft.world.entity.EquipmentSlot;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class EquipmentSlotWrappers {
     @SuppressWarnings("ConstantConditions")

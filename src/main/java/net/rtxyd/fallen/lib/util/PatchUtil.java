@@ -1,19 +1,23 @@
 package net.rtxyd.fallen.lib.util;
 
 import net.rtxyd.fallen.lib.FallenCoreLib;
-import net.rtxyd.fallen.lib.util.patch.*;
+import net.rtxyd.fallen.lib.util.patch.InserterMethodData;
+import net.rtxyd.fallen.lib.util.patch.InserterType;
+import net.rtxyd.fallen.lib.util.patch.PatchOption;
+import net.rtxyd.fallen.lib.util.patch.StablePatchUtilV2;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.*;
-import java.util.function.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 
 public class PatchUtil {
     public static final String STANDARD_METHOD = "public static Object hook(IInserterContext<Object, Object> ctx, Object... args)";

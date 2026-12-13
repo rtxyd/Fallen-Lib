@@ -3,8 +3,8 @@ package net.rtxyd.fallen.lib.runtime.forgemod.mixin;
 import net.minecraft.world.item.ItemStack;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.ItemStackCakyHandler;
 import net.rtxyd.fallen.lib.util.CakyKey;
-import net.rtxyd.fallen.lib.util.UniObjectCaky;
 import net.rtxyd.fallen.lib.util.IObjectCaky;
+import net.rtxyd.fallen.lib.util.UniObjectCaky;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 

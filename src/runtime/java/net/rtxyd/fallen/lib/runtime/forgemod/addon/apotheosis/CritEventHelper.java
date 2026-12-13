@@ -4,10 +4,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.Common;
-import net.rtxyd.fallen.lib.runtime.forgemod.util.IDamageEventContext;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.LivingEventCakyHandler;
 import net.rtxyd.fallen.lib.util.CakyKey;
-import net.rtxyd.fallen.lib.util.IObjectCaky;
 
 public class CritEventHelper {
     public static final CakyKey APOTH_CRIT = CakyKey.of("fallen.lib.apoth_crit", CakyKey.Type.MANUAL);

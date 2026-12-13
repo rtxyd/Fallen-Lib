@@ -1,8 +1,5 @@
 package net.rtxyd.fallen.lib.runtime.forgemod.util;
 
-import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
 import java.util.function.Supplier;
 
 public interface Indexed<T> extends Supplier<T> {

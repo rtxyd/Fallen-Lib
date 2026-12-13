@@ -3,8 +3,8 @@ package net.rtxyd.fallen.lib.runtime.forgemod.mixin;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.LivingEventCakyHandler;
 import net.rtxyd.fallen.lib.util.CakyKey;
-import net.rtxyd.fallen.lib.util.UniObjectCaky;
 import net.rtxyd.fallen.lib.util.IObjectCaky;
+import net.rtxyd.fallen.lib.util.UniObjectCaky;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 

@@ -4,7 +4,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.Cooldowns;
 import net.rtxyd.fallen.lib.util.ins_attr.InsAttributeModifier;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 public class CooldownContainer {
     Map<ResourceLocation, CooldownAttribute> byId = new HashMap<>();

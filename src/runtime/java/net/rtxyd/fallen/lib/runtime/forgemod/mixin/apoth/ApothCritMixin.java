@@ -7,10 +7,9 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.Common;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.ApothCritContext;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.CritEventHelper;
-import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.IApothCritContextAccess;
-import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.event.ApothCritStartEvent;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.event.ApothCritFinishedEvent;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.event.ApothCritIterateEvent;
+import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.event.ApothCritStartEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -19,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = AttributeEvents.class, remap = false)
-public abstract class ApothCritMixin implements IApothCritContextAccess {
+public abstract class ApothCritMixin {
 
     @Inject(method = "apothCriticalStrike", at = @At("HEAD"), cancellable = true)
     private void fallenl_beforeCrit(LivingIncomingDamageEvent e, CallbackInfo ci) {
