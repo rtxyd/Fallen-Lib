@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.rtxyd.fallen.lib.runtime.forgemod.mixin.LivingEntityAccessor;
 import net.rtxyd.fallen.lib.runtime.forgemod.mixin.ServerPlayerAccessor;
 import org.jetbrains.annotations.NotNull;
@@ -96,16 +97,12 @@ public abstract class VanillaLikeEffectHandler implements IVanillaLikeEffectHand
             return effectInstance;
         } else if (mobeffectinstance.update(effectInstance)) {
             this.onEffectUpdated(mobeffectinstance, true, source);
-            if (this.entity instanceof ServerPlayer serverPlayer) {
-                serverPlayer.connection.send(createAddEffectPacket(effectInstance.getEffect(), effectInstance.getAmplifier()));
-            }
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, createAddEffectPacket(effectInstance.getEffect(), effectInstance.getAmplifier()));
             return mobeffectinstance;
         } else {
             // must sync to client.
             ((LivingEntityAccessor)this.entity).setEffectsDirty(true);
-            if (this.entity instanceof ServerPlayer serverPlayer) {
-                serverPlayer.connection.send(createAddEffectPacket(effectInstance.getEffect(), effectInstance.getAmplifier()));
-            }
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, createAddEffectPacket(effectInstance.getEffect(), effectInstance.getAmplifier()));
             return null;
         }
     }
@@ -115,9 +112,7 @@ public abstract class VanillaLikeEffectHandler implements IVanillaLikeEffectHand
         ((LivingEntityAccessor)this.entity).setEffectsDirty(true);
         if (!this.entity.level().isClientSide) {
             effectInstance.getEffect().value().addAttributeModifiers(this.entity.getAttributes(), effectInstance.getAmplifier());
-            if (this.entity instanceof ServerPlayer serverPlayer) {
-                serverPlayer.connection.send(createAddEffectPacket(effectInstance.getEffect(), effectInstance.getAmplifier()));
-            }
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(this.entity, createAddEffectPacket(effectInstance.getEffect(), effectInstance.getAmplifier()));
         }
     }
 
@@ -175,9 +170,7 @@ public abstract class VanillaLikeEffectHandler implements IVanillaLikeEffectHand
         } else {
             // must sync to client.
             ((LivingEntityAccessor)this.entity).setEffectsDirty(true);
-            if (this.entity instanceof ServerPlayer player) {
-                player.connection.send(createRemoveEffectPacket(effect, amplifier));
-            }
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(this.entity, createRemoveEffectPacket(effect, amplifier));
             return null;
         }
     }
@@ -185,9 +178,9 @@ public abstract class VanillaLikeEffectHandler implements IVanillaLikeEffectHand
     @Override
     public void onEffectRemoved(MobEffectInstance effectInstance) {
         ((LivingEntityAccessor)this.entity).setEffectsDirty(true);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(this.entity, createRemoveEffectPacket(effectInstance.getEffect(), effectInstance.getAmplifier()));
         if (this.entity instanceof ServerPlayer player) {
-            player.connection.send(createRemoveEffectPacket(effectInstance.getEffect(), effectInstance.getAmplifier()));
-            if (effectInstance.getEffect().is(MobEffects.LEVITATION)) {
+            if (effectInstance.is(MobEffects.LEVITATION)) {
                 ((ServerPlayerAccessor)player).setLevitationStartPos(null);
             }
         }
@@ -195,9 +188,9 @@ public abstract class VanillaLikeEffectHandler implements IVanillaLikeEffectHand
 
     public void onEffectRemoved(Holder<MobEffect> effect, int amplifier) {
         ((LivingEntityAccessor)this.entity).setEffectsDirty(true);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(this.entity, createRemoveEffectPacket(effect, amplifier));
         if (this.entity instanceof ServerPlayer player) {
-            player.connection.send(createRemoveEffectPacket(effect, amplifier));
-            if (effect.is(MobEffects.LEVITATION)) {
+            if (effect == MobEffects.LEVITATION) {
                 ((ServerPlayerAccessor)player).setLevitationStartPos(null);
             }
         }
