@@ -32,26 +32,42 @@ public class PatchAffixHelper implements IFallenPatch{
     @Override
     public void apply(IFallenPatchContext ctx) {
         ClassNode cn = ctx.getClassNode();
-        InserterMethodData hookData = ctx.getInserterMethodData(
+        InserterMethodData hookData1 = ctx.getInserterMethodData(
                 InserterKey.of("net.rtxyd.fallen.lib.runtime.forgemod.patch.inserters.Inserters",
                         "hookAffixApply",
                         InserterType.BEFORE_MODIFY_ARG));
-        if (hookData == null) return;
+        InserterMethodData hookData2 = ctx.getInserterMethodData(
+                InserterKey.of("net.rtxyd.fallen.lib.runtime.forgemod.patch.inserters.Inserters",
+                        "hookAffixSet",
+                        InserterType.BEFORE_MODIFY_ARG));
+        if (hookData1 == null || hookData2 == null) return;
         for (MethodNode method : cn.methods) {
             InsnList insns = method.instructions;
             // we must ensure the record class is clean, or it could be risky when we create instance.
             if (insns == null) continue;
-            if (!(method.name.equals("applyAffix") && method.desc.equals("(Ldev/shadowsoffire/placebo/reload/DynamicHolder;F)Ldev/shadowsoffire/apotheosis/affix/ItemAffixes$Builder"))) continue;
+            if (method.name.equals("applyAffix")
+                    && method.desc.equals("(Ldev/shadowsoffire/placebo/reload/DynamicHolder;F)Ldev/shadowsoffire/apotheosis/affix/ItemAffixes$Builder")) {
+                PatchUtil.insertMethodHook(cn,
+                        method,
+                        m ->
+                                m.getOpcode() == Opcodes.INVOKEVIRTUAL
+                                        && m instanceof MethodInsnNode mn
+                                        && mn.owner.endsWith("ItemAffixes$Builder")
+                                        && mn.name.equals("put"),
+                        hookData1);
+            } else if (method.name.equals("setAffix")
+                    && method.desc.equals("(Lnet/minecraft/world/item/ItemStack;Ldev/shadowsoffire/apotheosis/affix/ItemAffixes;)V")) {
+                PatchUtil.insertMethodHook(cn,
+                        method,
+                        m ->
+                                m.getOpcode() == Opcodes.INVOKEVIRTUAL
+                                        && m instanceof MethodInsnNode mn
+                                        && mn.owner.endsWith("ItemStack")
+                                        && mn.name.equals("set"),
+                        hookData2);
+            }
             // only patches like Map.get(key), or Map.getOrDefault(key),
             // and there are other cases, but will be strictly filtered.
-            PatchUtil.insertMethodHook(cn,
-                    method,
-                    m ->
-                            m.getOpcode() == Opcodes.INVOKEVIRTUAL
-                            && m instanceof MethodInsnNode mn
-                            && mn.owner.endsWith("ItemAffixes$Builder")
-                            && mn.name.equals("put"),
-                    hookData);
         }
     }
 }
