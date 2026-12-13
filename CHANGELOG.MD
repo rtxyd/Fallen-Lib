@@ -9,6 +9,8 @@
 - Introduced `AttrCalc` into `AInsAttribute`, to enhance it
 - `InsAttributeModifier` now supports `SET_INITIAL` , priority, lifetime to handle complicated cases
 - `LongBitty` bitmask to store state changes
+- `AttrCalc` serialization
+- Introduced `IDataConverter`
 
 #### Runtime.forgemod
 - Add StreamCodec for PacketBoundRegistry
@@ -21,6 +23,7 @@
 - Introduced Vanilla crit and apoth crit context
 - Introduced Apoth crit events
 - Port Equipmentslot util from FGA
+- Cooldown system serializations
 
 ## 1.4
 ---
