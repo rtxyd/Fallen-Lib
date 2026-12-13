@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.rtxyd.fallen.lib.runtime.forgemod.FallenLib;
+import net.rtxyd.fallen.lib.runtime.forgemod.addon.Common;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.eventkey.EventKey;
 import net.rtxyd.fallen.lib.util.call.ContextKeyRegistry;
 
@@ -190,6 +191,10 @@ public class GameLifecycleHelper {
     static void onPlayerLogOut(PlayerEvent.PlayerLoggedOutEvent e) {
         removePlayerFromAllContainers(e.getEntity());
         PLAYER_MENU_SNAPSHOT.remove(e.getEntity());
+    }
+    @SubscribeEvent
+    static void onPlayerLogIn(PlayerEvent.PlayerLoggedInEvent e) {
+        e.getEntity().getData(Common.AttachmentTypes.CD_HANDLER).clean(e.getEntity().level().getGameTime());
     }
     static void removePlayerFromAllContainers(Player p) {
         for (Set<Player> set : CONTAINER_PLAYER_MAP.values()) {
