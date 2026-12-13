@@ -14,6 +14,8 @@ import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.ApothCritContext;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.minecraft.cooldown.CooldownHandler;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.minecraft.cooldown.ICooldownHandler;
 
+import java.util.function.Function;
+
 public class Common {
 
     public static final boolean CURIOS_LOADED = ModList.get().isLoaded("curios");
@@ -43,7 +45,9 @@ public class Common {
 
     public static class AttachmentTypes {
         public static final AttachmentType<ICooldownHandler> CD_HANDLER =
-                AttachmentType.<ICooldownHandler>builder(CooldownHandler::new).build();
+                AttachmentType.<ICooldownHandler>builder(CooldownHandler::new)
+                        .serialize(CooldownHandler.CODEC.xmap(Function.identity(), b -> (CooldownHandler) b))
+                        .build();
         public static final AttachmentType<ApothCritContext> APOTH_CRIT_CONTEXT =
                 AttachmentType.<ApothCritContext>builder(ApothCritContext::create).build();
         static {

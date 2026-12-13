@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.FriendlyByteBufCodec;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.ICodecProvider;
-import net.rtxyd.fallen.lib.runtime.forgemod.util.TriFunction;
+import net.rtxyd.fallen.lib.util.call.TriFunction;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 

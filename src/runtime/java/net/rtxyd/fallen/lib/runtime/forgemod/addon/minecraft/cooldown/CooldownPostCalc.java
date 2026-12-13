@@ -28,7 +28,7 @@ public class CooldownPostCalc {
     }
 
     public long getResult() {
-        return calc.computeFinal().output((a, b) -> b.longValue());
+        return calc.computeFinal().output((a, b) -> a + b.longValue());
     }
 
     public boolean isInitialized() {

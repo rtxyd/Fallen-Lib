@@ -27,4 +27,6 @@ public interface ICooldownHandler {
     long getRemaining(ResourceLocation id, long gameTime);
 
     void commitPostModifier(ResourceLocation id, InsAttributeModifier modifier);
+
+    void clean(long gameTime);
 }
