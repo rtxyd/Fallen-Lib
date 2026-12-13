@@ -1,4 +1,4 @@
-package net.rtxyd.fallen.lib.runtime.forgemod.util;
+package net.rtxyd.fallen.lib.util.call;
 
 @FunctionalInterface
 public interface TriFunction<P1, P2, P3, R> {

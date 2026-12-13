@@ -1,4 +1,4 @@
-package net.rtxyd.fallen.lib.runtime.forgemod.util;
+package net.rtxyd.fallen.lib.util.call;
 
 @FunctionalInterface
 public interface HexaFunction<P1, P2, P3, P4, P5, P6, R> {
