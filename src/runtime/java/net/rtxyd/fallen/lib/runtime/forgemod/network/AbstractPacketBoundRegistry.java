@@ -351,6 +351,10 @@ public abstract class AbstractPacketBoundRegistry<E extends ICodecProvider<? sup
         });
     }
 
+    public boolean isEmpty() {
+        return registry.isEmpty();
+    }
+
     @Override
     public final Codec<E> getCodec() {
         return this.singletonBoundCodec;
