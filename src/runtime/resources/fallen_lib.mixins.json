@@ -4,12 +4,16 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "fallen_lib.refmap.json",
   "mixins": [
+    "CombinerResultSlotMixin",
+    "DamageSourceMixin",
     "EntityMixin",
     "ItemStackMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
-    "ServerPlayerAccessor",
-    "SlotMixin"
+    "LivingEventMixin",
+    "LivingEventMixin",
+    "PlayerMixin",
+    "ServerPlayerAccessor"
   ],
   "client": [
   ],
