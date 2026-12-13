@@ -223,14 +223,10 @@ configurations {
     runtimeRuntimeClasspath     .extendsFrom compileClasspath
     runtimeImplementation       .extendsFrom implementation
     runtimeAnnotationProcessor  .extendsFrom annotationProcessor
-//    testClasspath               .extendsFrom runtimeClasspath
-//    testCompileClasspath        .extendsFrom runtimeCompileClasspath
-//    testRuntimeClasspath        .extendsFrom runtimeRuntimeClasspath
-//    testImplementation          .extendsFrom runtimeImplementation
-//    testAnnotationProcessor     .extendsFrom runtimeAnnotationProcessor
 }
 
 dependencies {
+    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     implementation "dev.shadowsoffire:Placebo:${minecraft_version}-${placebo_version}"
     implementation "dev.shadowsoffire:ApothicAttributes:${minecraft_version}-${apothicAttributesVersion}"
     implementation "dev.shadowsoffire:Apotheosis:${minecraft_version}-${apotheosis_version}"
@@ -321,19 +317,10 @@ tasks.register("generateBuildInfo") {
 sourceSets.main.java.srcDirs(
         layout.buildDirectory.dir("generated/sources/buildinfo")
 )
-//sourceSets.main.resources.srcDir(
-//        layout.buildDirectory.dir("generated/sources/runtime")
-//)
 compileJava.dependsOn("generateBuildInfo")
-//processResources.dependsOn("generateMetaData")
 
 tasks.register('jarCoreLib', Jar) {
     from(sourceSets.main.output)
-//    from(zipTree(tasks.jar.outputs.files.singleFile))
-//    exclude 'META-INF/mods.toml'
-//    exclude 'META-INF/runtime'
-//    exclude 'META-INF/runtime/*'
-//    exclude 'net/rtxyd/fallen_dev_helper/FallenLib.class'
     archiveClassifier.set('core')
 }
 
