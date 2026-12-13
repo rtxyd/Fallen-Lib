@@ -29,10 +29,11 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
                 Codec.LONG.fieldOf("start_time").forGetter(a -> a.getStartTime()),
                 Codec.INT.fieldOf("cooldown").forGetter(a -> a.cooldown),
                 Serialization.MODIFIER_MAP_CODEC.fieldOf("modifiers").forGetter(a -> a.getModifiers()),
-                Codec.FLOAT.fieldOf("init_base").forGetter(a -> a.getInitBase())
-        ).apply(inst, (a, b, c, d, e, f) -> {
+                Codec.FLOAT.fieldOf("init_base").forGetter(a -> a.getInitBase()),
+                Serialization.LONG_CALC_CODEC.fieldOf("attr_calc").forGetter(a -> a.postCalc.snapshotCalc())
+        ).apply(inst, (a, b, c, d, e, f, g) -> {
             if (a) {
-                return new Modifiable(b, c, d, e, f);
+                return new Modifiable(b, c, d, e, f, g);
             } else {
                 return ofUnmodifiable(b, c, d);
             }
@@ -41,13 +42,6 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
     private final ResourceLocation id;
     private final CooldownPostCalc postCalc;
     protected final int cooldown;
-
-    private CooldownAttribute(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase) {
-        super(startTime, modifiers, initBase);
-        this.id = id;
-        this.cooldown = cooldown;
-        this.postCalc = createPostCalc(startTime, initBase);
-    }
 
     private CooldownAttribute(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, AttrCalc<Long> calc) {
         super(startTime, modifiers, initBase);
@@ -69,7 +63,7 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
     }
 
     public static CooldownAttribute of(ResourceLocation id, long startTime, int cooldown) {
-        return new Modifiable(id, startTime, cooldown, new HashMap<>(), cooldown);
+        return new Modifiable(id, startTime, cooldown, new HashMap<>(), cooldown, new AttrCalc<>(startTime, cooldown));
     }
 
     public void commitPostCalc(InsAttributeModifier modifier) {
@@ -89,7 +83,7 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
     }
 
     public static CooldownAttribute ofUnmodifiable(ResourceLocation id, long startTime, int cooldown) {
-        return new Unmodifiable(id, startTime, cooldown, Map.of(), -1);
+        return new Unmodifiable(id, startTime, cooldown, Map.of(), -1, null);
     }
 
     public long getStartTime() {
@@ -109,8 +103,8 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
 
     public static final class Unmodifiable extends CooldownAttribute {
 
-        private Unmodifiable(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase) {
-            super(id, startTime, cooldown, modifiers, initBase);
+        private Unmodifiable(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, AttrCalc<Long> calc) {
+            super(id, startTime, cooldown, modifiers, initBase, calc);
         }
 
         @Override
@@ -146,8 +140,8 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
 
     public static final class Modifiable extends CooldownAttribute {
 
-        private Modifiable(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase) {
-            super(id, startTime, cooldown, modifiers, initBase);
+        private Modifiable(@NotNull ResourceLocation id, long startTime, int cooldown, Map<String, InsAttributeModifier> modifiers, float initBase, AttrCalc<Long> calc) {
+            super(id, startTime, cooldown, modifiers, initBase, calc);
         }
 
         @Override

@@ -216,4 +216,8 @@ public final class AttrCalc<I> {
                 converter.getLong(map.get("set_final_priority"))
         );
     }
+
+    public AttrCalc<I> copy() {
+        return new AttrCalc<>(this.instance, this.addBase, this.setInitial, this.multiplyBase, this.addBase, this.setBase, this.multiplyFinal, this.addFinal, this.setFinal, this.setInitialPriority, this.setBasePriority, this.setFinalPriority);
+    }
 }

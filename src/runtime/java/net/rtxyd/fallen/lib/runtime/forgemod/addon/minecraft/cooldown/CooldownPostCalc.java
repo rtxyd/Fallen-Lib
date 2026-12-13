@@ -38,4 +38,8 @@ public class CooldownPostCalc {
     public void reset() {
         calc.reset();
     }
+
+    public AttrCalc<Long> snapshotCalc() {
+        return calc.copy();
+    }
 }
