@@ -37,7 +37,7 @@ public abstract class AFactorInsAttributeSystem<K, I, A extends AInsAttribute<I>
 
     @Override
     public void addModifier(K key, InsAttributeModifier modifier) {
-        if (modifier.getType() == InsAttributeModifier.Type.NONE) return;
+        if (modifier.type() == InsAttributeModifier.Type.NONE) return;
         AInsAttribute<I> attribute = attributes.get(key);
         if (attribute != null) {
             attribute.addModifier(modifier);
