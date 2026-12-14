@@ -8,7 +8,7 @@ import java.util.function.Function;
 
 public final class MapXObjBuilder {
 
-    public static <T> MapXObj<String, T> create(Function<MapperBuilder<Map<String, Object>, T>, MapXObj<String, T>> function) {
+    public static <T> MapXObj<String, T> create(Function<MapperBuilder<String, T>, MapXObj<String, T>> function) {
         return function.apply(new MapperBuilder<>());
     }
 
@@ -102,16 +102,19 @@ public final class MapXObjBuilder {
     public static class FiledEntry<K, I, P, R> {
         private final K key;
 
-        private final BiFunction<Function<I, P>, Function<Map<K, Object>, P>, R> factory;
+        private final Function<Function<Map<K, Object>, P>, R> factory;
 
-        public FiledEntry(K key, BiFunction<Function<I, P>, Function<Map<K, Object>, P>, R> factory) {
+        public FiledEntry(K key, Function<Function<Map<K, Object>, P>, R> factory) {
             this.key = key;
             this.factory = factory;
         }
 
-        public DeserializerEntry<K, I, P, R> getter(Function<I, P> getter) {
-            return new DeserializerEntry<>(getter, decoder ->
-                    factory.apply(getter, decoder));
+        public R byKeyDecode() {
+            Function<Map<K, Object>, P> func = a -> cast(a.get(key));
+            return factory.apply(func);
+        }
+        public R customDecode(Function<Map<K, Object>, P> decoder) {
+            return factory.apply(decoder);
         }
     }
 
@@ -142,8 +145,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(serializers);
         }
 
-        public <P1> FiledEntry<K, I, P1, MapperBuilder1<K, I, P1>> field(K key) {
-            return new FiledEntry<>(key, (getter, decoder) ->
+        public <P1> FiledEntry<K, I, P1, MapperBuilder1<K, I, P1>> field(K key, Function<I, P1> getter) {
+            return new FiledEntry<>(key,  decoder ->
                     append(deserializers, serializers, key, getter, decoder, MapperBuilder1::new));
         }
     }
@@ -157,9 +160,9 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P2> FiledEntry<K, I, P2, MapperBuilder2<K, I, P1, P2>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
-                    append(deserializers, serializers, key, g, d, MapperBuilder2::new));
+        public <P2> FiledEntry<K, I, P2, MapperBuilder2<K, I, P1, P2>> field(K key, Function<I, P2> getter) {
+            return new FiledEntry<>(key, d ->
+                    append(deserializers, serializers, key, getter, d, MapperBuilder2::new));
         }
 
 
@@ -178,8 +181,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P3> FiledEntry<K, I, P3, MapperBuilder3<K, I, P1, P2, P3>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P3> FiledEntry<K, I, P3, MapperBuilder3<K, I, P1, P2, P3>> field(K key, Function<I, P3> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder3::new));
         }
 
@@ -199,8 +202,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P4> FiledEntry<K, I, P4, MapperBuilder4<K, I, P1, P2, P3, P4>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P4> FiledEntry<K, I, P4, MapperBuilder4<K, I, P1, P2, P3, P4>> field(K key, Function<I, P4> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder4::new));
         }
 
@@ -221,8 +224,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P5> FiledEntry<K, I, P5, MapperBuilder5<K, I, P1, P2, P3, P4, P5>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P5> FiledEntry<K, I, P5, MapperBuilder5<K, I, P1, P2, P3, P4, P5>> field(K key, Function<I, P5> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder5::new));
         }
 
@@ -244,8 +247,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P6> FiledEntry<K, I, P6, MapperBuilder6<K, I, P1, P2, P3, P4, P5, P6>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P6> FiledEntry<K, I, P6, MapperBuilder6<K, I, P1, P2, P3, P4, P5, P6>> field(K key, Function<I, P6> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder6::new));
         }
 
@@ -267,8 +270,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P7> FiledEntry<K, I, P7, MapperBuilder7<K, I, P1, P2, P3, P4, P5, P6, P7>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P7> FiledEntry<K, I, P7, MapperBuilder7<K, I, P1, P2, P3, P4, P5, P6, P7>> field(K key, Function<I, P7> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder7::new));
         }
 
@@ -290,8 +293,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P8> FiledEntry<K, I, P8, MapperBuilder8<K, I, P1, P2, P3, P4, P5, P6, P7, P8>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P8> FiledEntry<K, I, P8, MapperBuilder8<K, I, P1, P2, P3, P4, P5, P6, P7, P8>> field(K key, Function<I, P8> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder8::new));
         }
 
@@ -314,8 +317,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P9> FiledEntry<K, I, P9, MapperBuilder9<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P9> FiledEntry<K, I, P9, MapperBuilder9<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9>> field(K key, Function<I, P9> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder9::new));
         }
 
@@ -338,8 +341,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P10> FiledEntry<K, I, P10, MapperBuilder10<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P10> FiledEntry<K, I, P10, MapperBuilder10<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10>> field(K key, Function<I, P10> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder10::new));
         }
 
@@ -362,8 +365,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P11> FiledEntry<K, I, P11, MapperBuilder11<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P11> FiledEntry<K, I, P11, MapperBuilder11<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11>> field(K key, Function<I, P11> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder11::new));
         }
 
@@ -387,8 +390,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P12> FiledEntry<K, I, P12, MapperBuilder12<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P12> FiledEntry<K, I, P12, MapperBuilder12<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12>> field(K key, Function<I, P12> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder12::new));
         }
 
@@ -412,8 +415,8 @@ public final class MapXObjBuilder {
             this.serializers = List.copyOf(s);
         }
 
-        public <P13> FiledEntry<K, I, P13, MapperBuilder13<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13>> field(K key) {
-            return new FiledEntry<>(key, (g, d) ->
+        public <P13> FiledEntry<K, I, P13, MapperBuilder13<K, I, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13>> field(K key, Function<I, P13> g) {
+            return new FiledEntry<>(key, d ->
                     append(deserializers, serializers, key, g, d, MapperBuilder13::new));
         }
 
