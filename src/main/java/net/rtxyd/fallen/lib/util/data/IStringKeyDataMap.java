@@ -1,6 +1,6 @@
 package net.rtxyd.fallen.lib.util.data;
 
-public interface IStringKeyIDataMap<T> extends IDataMap<T> {
+public interface IStringKeyDataMap<T> extends IDataMap<T> {
 
     IDataConverter<T> converter();
 

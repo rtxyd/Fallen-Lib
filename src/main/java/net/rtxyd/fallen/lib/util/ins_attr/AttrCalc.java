@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-public final class AttrCalc<I> {  
+public final class AttrCalc<I> {
     private final I instance;  
     private final float initBase;  
     private float setInitial;  
