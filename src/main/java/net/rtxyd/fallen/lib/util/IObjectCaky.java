@@ -5,7 +5,7 @@ import org.jetbrains.annotations.NotNull;
 public interface IObjectCaky {
 
     @SuppressWarnings({"unchecked", "Synchronization", "SynchronizationOnLocalVariableOrMethodParameter"})
-    <S, T> T resolve(S obj, CakyKey key, UniObjectCaky.CakyLoader<S, T> loader, UniObjectCaky.CakyReviewer<S> reviewer);
+    <S, T> T resolve(S obj, CakyKey key, CakyLoader<S, T> loader, CakyReviewer<S> reviewer);
 
     static interface ICakyEntry<S, T> {
         @NotNull CakyKey.Type getType();

@@ -40,6 +40,6 @@ public class CooldownPostCalc {
     }
 
     public AttrCalc<Long> snapshotCalc() {
-        return calc.copy();
+        return calc.copy(attribute.getStartTime());
     }
 }

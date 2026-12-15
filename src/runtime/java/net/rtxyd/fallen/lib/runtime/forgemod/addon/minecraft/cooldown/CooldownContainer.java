@@ -59,7 +59,7 @@ public class CooldownContainer {
 
     public void clean(long gameTime) {
         byId.values().removeIf(e -> {
-            return e.getStartTime() + e.cooldown <= gameTime;
+            return e.getStartTime() + CooldownHandler.MAX_COOLDOWN_TICKS <= gameTime;
         });
     }
 
@@ -77,7 +77,7 @@ public class CooldownContainer {
         if (Objects.nonNull(attr)) {
             modifiers.forEach(attr::addModifier);
             long time = attr.outputAlt();
-            long remaining = Math.clamp(time - gameTime, 0L, CooldownHandler.MAX_COOLDOWN_TICKS);
+            long remaining = time - gameTime;
             if (remaining <= 0) return -1L;
 
             attr.initPostCalc(remaining);

@@ -13,16 +13,17 @@ import java.util.Map;
 public class CooldownHandler implements ICooldownHandler {
     public static final int MAX_COOLDOWN_TICKS = 20 * 60 * 60;
     final CooldownContainer container;
-    Map<Cooldowns.IDMatcher, InsAttributeModifier> globalModifier = new HashMap<>();
+    // modifiers are all transient
+    transient final Map<Cooldowns.IDMatcher, InsAttributeModifier> globalModifier;
     public static final Codec<CooldownHandler> CODEC = RecordCodecBuilder.create(inst -> {
         return inst.group(
-                Codec.unboundedMap(ResourceLocation.CODEC, CooldownAttribute.CODEC).fieldOf("container").forGetter(a -> a.container.byId),
-                Codec.unboundedMap(Cooldowns.IDMatcher.CODEC, Serialization.INSATTR_MODIFIER_CODEC).fieldOf("global_modifiers").forGetter(a -> a.globalModifier)
-        ).apply(inst, (a, b) -> new CooldownHandler(new CooldownContainer(a), b));
+                Codec.unboundedMap(ResourceLocation.CODEC, CooldownAttribute.CODEC).fieldOf("container").forGetter(a -> a.container.byId)
+        ).apply(inst, a -> new CooldownHandler(new CooldownContainer(a), new HashMap<>()));
     });
 
     public CooldownHandler() {
         this.container = new CooldownContainer(new HashMap<>());
+        this.globalModifier = new HashMap<>();
     }
 
     private CooldownHandler(CooldownContainer container, Map<Cooldowns.IDMatcher, InsAttributeModifier> globalModifier) {
@@ -49,7 +50,7 @@ public class CooldownHandler implements ICooldownHandler {
 
     @Override
     public boolean isOnCooldown(ResourceLocation id, long gameTime) {
-        return process(id, gameTime) >= gameTime;
+        return process(id, gameTime) > gameTime;
     }
 
     private long process(ResourceLocation id, long gameTime) {
@@ -87,7 +88,7 @@ public class CooldownHandler implements ICooldownHandler {
 
     @Override
     public void clearGlobalModifier() {
-        globalModifier = new HashMap<>();
+        globalModifier.clear();
     }
 
     @Override
@@ -101,7 +102,7 @@ public class CooldownHandler implements ICooldownHandler {
     public long getAttributeRemaining(ResourceLocation id, long gameTime) {
         long time = container.getAttributeCooledTime(id);
         if (time < 0) return -1L;
-        return Math.clamp(time - gameTime, 0L, MAX_COOLDOWN_TICKS);
+        return time - gameTime;
     }
 
     @Override

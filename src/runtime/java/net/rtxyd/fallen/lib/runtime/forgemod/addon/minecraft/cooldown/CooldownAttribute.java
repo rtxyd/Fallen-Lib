@@ -24,19 +24,22 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
 
     public static final Codec<CooldownAttribute> CODEC = RecordCodecBuilder.create(inst -> {
         return inst.group(
-                Codec.BOOL.fieldOf("modifiable").forGetter(a -> !(a instanceof Unmodifiable)),
+                Codec.INT.fieldOf("type").forGetter(a -> !(a instanceof Unmodifiable) ? 1 : 0),
                 ResourceLocation.CODEC.fieldOf("id").forGetter(a -> a.id),
-                Codec.LONG.fieldOf("start_time").forGetter(a -> a.getStartTime()),
+                Codec.LONG.fieldOf("start_time").forGetter(CooldownAttribute::getStartTime),
                 Codec.INT.fieldOf("cooldown").forGetter(a -> a.cooldown),
-                Serialization.MODIFIER_MAP_CODEC.fieldOf("modifiers").forGetter(a -> a.getModifiers()),
-                Codec.FLOAT.fieldOf("init_base").forGetter(a -> a.getInitBase()),
-                Serialization.LONG_CALC_CODEC.fieldOf("attr_calc").forGetter(a -> a.postCalc.snapshotCalc())
-        ).apply(inst, (a, b, c, d, e, f, g) -> {
-            if (a) {
-                return new Modifiable(b, c, d, e, f, g);
-            } else {
-                return ofUnmodifiable(b, c, d);
-            }
+                Codec.FLOAT.fieldOf("init_base").forGetter(AInsAttribute::getInitBase),
+                Serialization.LONG_CALC_CODEC.fieldOf("calc").forGetter(CooldownAttribute::snapshotCalc)
+        ).apply(inst, (a, b, c, d, f, g) -> {
+            return switch (a) {
+                case 1 -> {
+                    yield new Modifiable(b, c, d, new HashMap<>(), f, g);
+                }
+                case 0 -> {
+                    yield ofUnmodifiable(b, c, d);
+                }
+                default -> throw new IllegalStateException("Unexpected value: " + a);
+            };
         });
     });
     private final ResourceLocation id;
@@ -52,6 +55,10 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
 
     protected CooldownPostCalc createPostCalc(long startTime, float initBase) {
         return new CooldownPostCalc(new AttrCalc<>(startTime, initBase), this);
+    }
+
+    public AttrCalc<Long> snapshotCalc() {
+        return this.postCalc.snapshotCalc();
     }
 
     public boolean is(ResourceLocation id) {
