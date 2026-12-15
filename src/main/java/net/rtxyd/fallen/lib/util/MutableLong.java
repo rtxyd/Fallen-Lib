@@ -3,7 +3,7 @@ package net.rtxyd.fallen.lib.util;
 public class MutableLong {
     private long value;
 
-    public MutableLong(int initVal) {
+    public MutableLong(long initVal) {
         this.value = initVal;
     }
     public long get() {
