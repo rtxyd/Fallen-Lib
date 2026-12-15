@@ -56,4 +56,16 @@ public abstract class AInsAttribute<I> {
             resetCalc();
         }
     }
+
+    public boolean hasSetBase() {
+        return attrCalc.hasSetBase();
+    }
+
+    public boolean hasSetFinal() {
+        return attrCalc.hasSetFinal();
+    }
+
+    public boolean hasSetInitial() {
+        return attrCalc.hasSetInitial();
+    }
 }
