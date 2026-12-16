@@ -182,7 +182,7 @@ public final class AttrCalc<I> {
         return this.setInitialPriority != Long.MIN_VALUE;
     }
 
-    public <T> Map<String, T> serialize(IDataConverter<T> converter, Function<I, T> serializer) {
+    public <T> Map<String, T> serializeToMap(IDataConverter<T> converter, Function<I, T> serializer) {
         Map<String, T> result = new HashMap<>();
         result.put("instance", serializer.apply(instance));
         result.put("init_base", converter.createFloat(initBase));
@@ -197,6 +197,23 @@ public final class AttrCalc<I> {
         result.put("set_base_priority", converter.createLong(setBasePriority));
         result.put("set_final_priority", converter.createLong(setFinalPriority));
         return result;
+    }
+
+    public static <I, T> AttrCalc<I> deserializeFromMap(Map<String, T> map, IDataConverter<T> converter, Function<T, I> deserializer) {
+        return new AttrCalc<>(
+                deserializer.apply(map.get("instance")),
+                converter.getFloat(map.get("init_base")),
+                converter.getFloat(map.get("set_initial")),
+                converter.getFloat(map.get("multiply_base")),
+                converter.getFloat(map.get("add_base")),
+                converter.getFloat(map.get("set_base")),
+                converter.getFloat(map.get("multiply_final")),
+                converter.getFloat(map.get("add_final")),
+                converter.getFloat(map.get("set_final")),
+                converter.getLong(map.get("set_initial_priority")),
+                converter.getLong(map.get("set_base_priority")),
+                converter.getLong(map.get("set_final_priority"))
+        );
     }
 
     public static <I> AttrCalc<I> fromSnapshot(I instance, Snapshot snapshot) {

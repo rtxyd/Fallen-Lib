@@ -18,7 +18,7 @@ public class CooldownHandler implements ICooldownHandler {
     public static final Codec<CooldownHandler> CODEC = RecordCodecBuilder.create(inst -> {
         return inst.group(
                 Codec.unboundedMap(ResourceLocation.CODEC, CooldownAttribute.CODEC).fieldOf("container").forGetter(a -> a.container.byId)
-        ).apply(inst, a -> new CooldownHandler(new CooldownContainer(a), new HashMap<>()));
+        ).apply(inst, a -> new CooldownHandler(new CooldownContainer(new HashMap<>(a)), new HashMap<>()));
     });
 
     public CooldownHandler() {

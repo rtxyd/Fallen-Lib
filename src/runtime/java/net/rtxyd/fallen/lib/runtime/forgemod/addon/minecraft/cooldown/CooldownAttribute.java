@@ -105,7 +105,7 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
     @Deprecated
     @Override
     public Long output(BiFunction<Long, Float, Long> function) {
-        throw new UnsupportedOperationException();
+        return super.output(function);
     }
 
     public static final class Unmodifiable extends CooldownAttribute {
@@ -162,7 +162,7 @@ public abstract class CooldownAttribute extends AInsAttribute<Long> {
         @Deprecated
         @Override
         public Long output(BiFunction<Long, Float, Long> function) {
-            throw new UnsupportedOperationException();
+            return super.output(function);
         }
     }
 }

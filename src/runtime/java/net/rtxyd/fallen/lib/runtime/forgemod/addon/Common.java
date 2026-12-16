@@ -13,6 +13,9 @@ import net.rtxyd.fallen.lib.runtime.forgemod.FallenLib;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.apotheosis.ApothCritContext;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.minecraft.cooldown.CooldownHandler;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.minecraft.cooldown.ICooldownHandler;
+import net.rtxyd.fallen.lib.runtime.forgemod.util.CallKey;
+import net.rtxyd.fallen.lib.runtime.forgemod.util.GameLifecycleHelper;
+import net.rtxyd.fallen.lib.util.call.ContextKey;
 
 import java.util.function.Function;
 
@@ -20,16 +23,17 @@ public class Common {
 
     public static final boolean CURIOS_LOADED = ModList.get().isLoaded("curios");
     public static final boolean APOTH_LOADED = ModList.get().isLoaded("apotheosis");
-    public static final ResourceLocation VANILLA_CRIT_MARK = FallenLib.id("vanilla_crit");
     public static final ResourceLocation SHOULD_CRIT_MARK = FallenLib.id("should_crit");
 
     public static void bootstrap(IEventBus bus) {
         DeferredRegisters.register(bus);
         AttachmentTypes.bootstrap();
+        ContextKeys.bootstrap();
     }
 
     public static class ContextKeys {
-
+        public static final CallKey<Boolean> VANILLA_CRIT_MARK = GameLifecycleHelper.registerCallKey("fallen_lib.vanilla.crit_mark");
+        public static void bootstrap() {};
     }
 
     public static class DeferredRegisters {

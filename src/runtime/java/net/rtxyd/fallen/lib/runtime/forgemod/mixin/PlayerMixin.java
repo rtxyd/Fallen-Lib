@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.Common;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.Cooldowns;
+import net.rtxyd.fallen.lib.runtime.forgemod.util.GameLifecycleHelper;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.IExtraDamageTags;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,19 +20,18 @@ public class PlayerMixin {
     private void fallenl_receiveVanillaCrit(Entity target, CallbackInfo ci) {
         Player p = (Player)(Object)this;
         if (!(p.isSprinting()) && !p.level().isClientSide) {
-            Cooldowns.startCooldown(Common.VANILLA_CRIT_MARK, p, 1);
-        } else {
-            Cooldowns.clear(Common.VANILLA_CRIT_MARK, p);
+            GameLifecycleHelper.submitContextCall(Common.ContextKeys.VANILLA_CRIT_MARK, () -> true);
         }
     }
 
     @ModifyArg(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
     private DamageSource fallenl_receiveDamageSource(DamageSource source) {
         Player p = (Player)(Object)this;
-        if (Cooldowns.getRemaining(Common.VANILLA_CRIT_MARK, p) > 0
-                && !p.level().isClientSide) {
+        Boolean flag = GameLifecycleHelper.callAndRemoveIfSameTickFirst(Common.ContextKeys.VANILLA_CRIT_MARK, GameLifecycleHelper.EMPTY_EX);
+        if (flag == null) return source;
+        if (flag && !p.level().isClientSide) {
             ((IExtraDamageTags)source).fallen_lib$addTag(Common.Tags.VANILLA_CRIT);
-            Cooldowns.clear(Common.VANILLA_CRIT_MARK, p);
+            GameLifecycleHelper.removeWithoutCall(Common.ContextKeys.VANILLA_CRIT_MARK);
         }
         return source;
     }
