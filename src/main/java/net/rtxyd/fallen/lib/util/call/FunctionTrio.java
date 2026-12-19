@@ -1,4 +1,4 @@
-package net.rtxyd.fallen.lib.runtime.forgemod.util;
+package net.rtxyd.fallen.lib.util.call;
 
 import java.util.function.Function;
 
