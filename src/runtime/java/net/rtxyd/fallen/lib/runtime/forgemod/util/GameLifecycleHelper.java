@@ -1,6 +1,9 @@
 package net.rtxyd.fallen.lib.runtime.forgemod.util;
 
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -17,6 +20,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.rtxyd.fallen.lib.runtime.forgemod.FallenLib;
 import net.rtxyd.fallen.lib.runtime.forgemod.addon.Common;
 import net.rtxyd.fallen.lib.runtime.forgemod.util.eventkey.EventKey;
@@ -25,11 +29,14 @@ import net.rtxyd.fallen.lib.util.call.ContextKeyRegistry;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 @EventBusSubscriber
 public class GameLifecycleHelper {
     public static IClientPlayerSupplier pSupplier = () -> null;
-    static IClientThreadSupplier tSupplier = () -> null;
+    static volatile Thread clientThread = null;
+    static volatile Thread serverThread = null;
     private static int maxContainerMapSize = -1;
     static int serverCycleTickCount = -2;
     static int clientCycleTickCount = -2;
@@ -161,9 +168,37 @@ public class GameLifecycleHelper {
         return localPlayer.level();
     }
 
+    public static boolean removeEntityOnServer(UUID uuid, Predicate<Entity> entityPredicate) {
+        Entity entity = getEntityOnServer(uuid, entityPredicate);
+        if (entity == null) return false;
+        entity.discard();
+        return true;
+    }
+
+    public static Entity getEntityOnServer(UUID uuid, Predicate<Entity> entityPredicate) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (!isRunOnServerThread() || server == null) return null;
+        for (ServerLevel le : server.getAllLevels()) {
+            Entity entity = le.getEntity(uuid);
+            if (entity != null && entityPredicate.test(entity)) {
+                return entity;
+            }
+        }
+        return null;
+    }
+
+    public static boolean isRunOnServerThread() {
+        return Thread.currentThread() == serverThread;
+    }
+    public static boolean isRunOnClientThread() {
+        return Thread.currentThread() == clientThread;
+    }
+
     @SubscribeEvent
     static void onServerStart(ServerStartedEvent event) {
-        CALL_BOX.setThread(0, Thread.currentThread());
+        Thread st = Thread.currentThread();
+        CALL_BOX.setThread(0, st);
+        serverThread = st;
         serverCycleTickCount = 0;
     }
     @SubscribeEvent
@@ -176,6 +211,7 @@ public class GameLifecycleHelper {
     }
     @SubscribeEvent
     static void onServerStopped(ServerStoppedEvent e) {
+        serverThread = null;
         CALL_BOX.clear();
         CALL_BOX.setThread(0, null);
         CONTAINER_PLAYER_MAP.clear();

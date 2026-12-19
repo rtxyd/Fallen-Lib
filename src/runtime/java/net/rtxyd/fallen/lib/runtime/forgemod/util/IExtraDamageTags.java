@@ -9,8 +9,4 @@ public interface IExtraDamageTags {
     void fallen_lib$addTag(TagKey<DamageType> tag);
 
     void fallen_lib$removeTag(TagKey<DamageType> tag);
-
-    static void addDamageType(DamageSource source, TagKey<DamageType> damageType) {
-        ((IExtraDamageTags) source).fallen_lib$addTag(damageType);
-    }
 }

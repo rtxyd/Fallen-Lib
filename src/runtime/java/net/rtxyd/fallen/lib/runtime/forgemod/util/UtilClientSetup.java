@@ -19,7 +19,7 @@ final class UtilClientSetup {
         e.enqueueWork(() -> {
             GameLifecycleHelper.pSupplier = () -> Minecraft.getInstance().player;
             Thread clientThread = Thread.currentThread();
-            GameLifecycleHelper.tSupplier = () -> clientThread;
+            GameLifecycleHelper.clientThread = clientThread;
             GameLifecycleHelper.CALL_BOX.setThread(1, clientThread);
             GameLifecycleHelper.clientCycleTickCount = 0;
         });
