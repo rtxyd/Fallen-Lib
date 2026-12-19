@@ -5,21 +5,21 @@ import java.util.Map;
 
 public abstract class TunnelCallbackBox<T> {
 
-    private final ThreadLocal<Map<T, AnyHandler>> storage = ThreadLocal.withInitial(HashMap::new);
+    private final ThreadLocal<Map<T, PredicatorAny>> storage = ThreadLocal.withInitial(HashMap::new);
 
-    private Map<T, AnyHandler> getBox() {
+    private Map<T, PredicatorAny> getBox() {
         return storage.get();
     }
 
-    public AnyHandler submit(T key, AnyHandler value) {
+    public PredicatorAny submit(T key, PredicatorAny value) {
         return getBox().put(key, value);
     }
 
-    public AnyHandler get(T key) {
+    public PredicatorAny get(T key) {
         return getBox().get(key);
     }
 
-    public AnyHandler take(T key) {
+    public PredicatorAny take(T key) {
         return getBox().remove(key);
     }
 
@@ -29,7 +29,7 @@ public abstract class TunnelCallbackBox<T> {
 
     public void executeAll(Object... args) {
         try {
-            storage.get().entrySet().removeIf(e -> e.getValue().invoke(args));
+            storage.get().entrySet().removeIf(e -> e.getValue().test(args));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.0
+---
+### 2.0.0
+- Neoforge 1.21.1
+#### Core
+- Refactored `UniObjectCaky` to handle different situations
+- Introduced `AttrCalc` into `AInsAttribute`, to enhance it
+- `InsAttributeModifier` now supports `SET_INITIAL` , priority, lifetime to handle complicated cases
+- `LongBitty` bitmask to store state changes
+- `AttrCalc` serialization
+- Introduced `IDataConverter`
+
+#### Runtime.forgemod
+- Add StreamCodec for PacketBoundRegistry
+- Remove `EventKey` (probably temporarily)
+- Refactor `ItemAttributeModifierFactory`
+- SlotOnTakeEvent -> `CombinerResultOnTakeEvent`
+- Add many functions to handle callbacks
+- Removed `FallenRarity`
+- Update Caky handlers
+- Introduced Vanilla crit and apoth crit context
+- Introduced Apoth crit events
+- Port Equipmentslot util from FGA
+- Cooldown system serializations
+
 ## 1.4
 ---
 ### 1.4.6

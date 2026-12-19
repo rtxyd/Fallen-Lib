@@ -8,7 +8,6 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 
 public class StablePatchUtilV2 {
     private static Map<AbstractInsnNode, InserterMeta> inserterMetaCache = new HashMap<>();
