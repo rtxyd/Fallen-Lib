@@ -38,6 +38,10 @@ public class SimpleMixinConnector implements IMixinConnector {
         return null;
     }
 
+    public static boolean isModLoaded(String modID) {
+        return FMLLoader.getLoadingModList().getModFileById(modID) != null;
+    }
+
     private void connectRegistry() {
         FallenLib.LOGGER.info("Prepare dedicated conditional mixins");
         List<IMixinConnector> connectors = new ArrayList<>();
