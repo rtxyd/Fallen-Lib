@@ -1,12 +1,20 @@
 package net.rtxyd.fallen.lib.util;
 
+import org.jetbrains.annotations.NotNull;
+
 public interface IObjectCaky {
 
     @SuppressWarnings({"unchecked", "Synchronization", "SynchronizationOnLocalVariableOrMethodParameter"})
-    <S, T> T resolve(S obj, String key, FinalObjectCaky.CakyLoader<S, T> loader, FinalObjectCaky.CakyReviewer<S> reviewer);
+    <S, T> T resolve(S obj, CakyKey key, CakyLoader<S, T> loader, CakyReviewer<S> reviewer);
 
     static interface ICakyEntry<S, T> {
-
+        @NotNull CakyKey.Type getType();
+        int getFingerprint();
+        void setFingerprint(int value);
+        int review(CakyReviewer<S> reviewer, S o);
+        T load(CakyLoader<S, T> loader, S o);
+        T getValue();
+        void setValue(T value);
     }
 
     @FunctionalInterface
@@ -19,8 +27,4 @@ public interface IObjectCaky {
         int review(S obj);
     }
 
-    enum Type {
-        FINAL,
-        MANUAL
-    }
 }

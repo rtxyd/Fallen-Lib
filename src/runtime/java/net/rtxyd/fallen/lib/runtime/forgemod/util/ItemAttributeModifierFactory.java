@@ -1,63 +1,98 @@
 package net.rtxyd.fallen.lib.runtime.forgemod.util;
 
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraftforge.event.ItemAttributeModifierEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
-import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Predicate;
 
 public class ItemAttributeModifierFactory {
-    private final Map<Attribute, OperationValues<UUID>> ATTR_UUID_CACHE = new HashMap<>();
-    private final Map<Attribute, OperationValues<String>> ATTR_NAME_CACHE = new HashMap<>();
-    private final String prefixName;
-    public ItemAttributeModifierFactory(String prefixName) {
-        this.prefixName = prefixName;
-    }
-    public record ItemModifierValues(Attribute attr, double addition, double multipliedBase, double multipliedTotal) {}
-    public record OperationValues<T>(T addition, T multipliedBase, T multipliedTotal) {}
+    private final Map<Holder<Attribute>, OperationValues<ResourceLocation>> ATTR_ID_CACHE = new HashMap<>();
+    private final Map<Holder<Attribute>, OperationValues<String>> ATTR_NAME_CACHE = new HashMap<>();
+    private final Map<Holder<Attribute>, ItemModifierValues> MODIFIER_VALUES = new HashMap<>();
+    private final String nameSpace;
+    private final String pathPrefix;
 
-    public List<ItemModifierValues> computeModifierValues(ItemAttributeModifierEvent event) {
+    public ItemAttributeModifierFactory(String nameSpace, String pathPrefix) {
+        this.nameSpace = nameSpace;
+        this.pathPrefix = pathPrefix;
+    }
+
+    public static final class ItemModifierValues {
+        private final Holder<Attribute> attr;
+        private double addValue;
+        private double multipliedBase;
+        private double multipliedTotal;
+
+        public ItemModifierValues(Holder<Attribute> attr, double addValue, double multipliedBase, double multipliedTotal) {
+            this.attr = attr;
+            this.addValue = addValue;
+            this.multipliedBase = multipliedBase;
+            this.multipliedTotal = multipliedTotal;
+        }
+
+        public Holder<Attribute> attr() {
+            return attr;
+        }
+
+        public double addValue() {
+            return addValue;
+        }
+
+        public double multipliedBase() {
+            return multipliedBase;
+        }
+
+        public double multipliedTotal() {
+            return multipliedTotal;
+        }
+    }
+
+    public record OperationValues<T>(T addValue, T addMultipliedBase, T addMultipliedTotal) {}
+
+    public Map<Holder<Attribute>, ItemModifierValues> computeModifierFinalValues(ItemAttributeModifierEvent event, Predicate<ItemAttributeModifiers.Entry> checker) {
         var multiModifiers = event.getModifiers();
-        List<ItemModifierValues> list = new ArrayList<>();
-        for (Map.Entry<Attribute, Collection<AttributeModifier>> en : multiModifiers.asMap().entrySet()) {
-            double addition = 0;
-            double multipliedBase = 0;
-            double multipliedTotal = 0;
-            Collection<AttributeModifier> v = en.getValue();
-            for (AttributeModifier modifier : v) {
-                switch (modifier.getOperation()) {
-                    case ADDITION -> {
-                        addition += modifier.getAmount();
-                    }
-                    case MULTIPLY_BASE -> {
-                        multipliedBase += modifier.getAmount();
-                    }
-                    case MULTIPLY_TOTAL -> {
-                        multipliedTotal += modifier.getAmount();
-                    }
+        for (ItemAttributeModifiers.Entry en : multiModifiers) {
+            if (checker.negate().test(en)) continue;
+            AttributeModifier v = en.modifier();
+            Holder<Attribute> attr = en.attribute();
+            ItemModifierValues values = MODIFIER_VALUES.computeIfAbsent(attr, (a) -> new ItemModifierValues(a, 0, 0, 0));
+            switch (v.operation()) {
+                case ADD_VALUE -> {
+                    values.addValue += v.amount();
+                }
+                case ADD_MULTIPLIED_BASE -> {
+                    values.multipliedBase += v.amount();
+                }
+                case ADD_MULTIPLIED_TOTAL -> {
+                    values.multipliedTotal += v.amount();
                 }
             }
-            list.add(new ItemModifierValues(en.getKey(), addition, multipliedBase, multipliedTotal));
         }
-        return list;
+        return Collections.unmodifiableMap(MODIFIER_VALUES);
     }
-    public OperationValues<UUID> getGlobalUUIDs(Attribute attr) {
-        return ATTR_UUID_CACHE.computeIfAbsent(attr, v -> {
+
+    public OperationValues<ResourceLocation> getGlobalIDs(Holder<Attribute> attr) {
+        return ATTR_ID_CACHE.computeIfAbsent(attr, v -> {
             OperationValues<String> names = getAttrNames(attr);
             return new OperationValues<>(
-                    UUID.nameUUIDFromBytes(names.addition.getBytes(StandardCharsets.UTF_8)),
-                    UUID.nameUUIDFromBytes(names.multipliedBase.getBytes(StandardCharsets.UTF_8)),
-                    UUID.nameUUIDFromBytes(names.multipliedTotal.getBytes(StandardCharsets.UTF_8))
+                    ResourceLocation.fromNamespaceAndPath(nameSpace, names.addValue),
+                    ResourceLocation.fromNamespaceAndPath(nameSpace, names.addMultipliedBase),
+                    ResourceLocation.fromNamespaceAndPath(nameSpace, names.addMultipliedTotal)
             );
         });
     }
-    public OperationValues<String> getAttrNames(Attribute attr) {
+    public OperationValues<String> getAttrNames(Holder<Attribute> attr) {
         return ATTR_NAME_CACHE.computeIfAbsent(attr, a -> new OperationValues<>(
-                prefixName + "[" + ForgeRegistries.ATTRIBUTES.getKey(attr) + 0 + "]",
-                prefixName + "[" + ForgeRegistries.ATTRIBUTES.getKey(attr) + 1 + "]",
-                prefixName + "[" + ForgeRegistries.ATTRIBUTES.getKey(attr) + 2 + "]")
+                pathPrefix + attr.getKey() + 0 ,
+                pathPrefix + attr.getKey() + 1,
+                pathPrefix + attr.getKey() + 2)
         );
     }
 }

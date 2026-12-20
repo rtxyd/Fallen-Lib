@@ -5,21 +5,21 @@ import java.util.Map;
 
 public class TunnelCallbackBox2<T, P1, P2> {
 
-    private final ThreadLocal<Map<T, IHandler2<P1, P2>>> storage = ThreadLocal.withInitial(HashMap::new);
+    private final ThreadLocal<Map<T, Predicator2<P1, P2>>> storage = ThreadLocal.withInitial(HashMap::new);
 
-    protected Map<T, IHandler2<P1, P2>> getBox() {
+    protected Map<T, Predicator2<P1, P2>> getBox() {
         return storage.get();
     }
 
-    public IHandler2<P1, P2> submit(T key, IHandler2<P1, P2> value) {
+    public Predicator2<P1, P2> submit(T key, Predicator2<P1, P2> value) {
         return getBox().put(key, value);
     }
 
-    public IHandler2<P1, P2> get(T key) {
+    public Predicator2<P1, P2> get(T key) {
         return getBox().get(key);
     }
 
-    public IHandler2<P1, P2> take(T key) {
+    public Predicator2<P1, P2> take(T key) {
         return getBox().remove(key);
     }
 
