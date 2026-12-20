@@ -24,6 +24,7 @@
 - Introduced Apoth crit events
 - Port Equipmentslot util from FGA
 - Cooldown system serializations
+- SimpleMixinConnector `isModLoaded`
 
 ## 1.4
 ---
